@@ -1,0 +1,725 @@
+{
+  "info": {
+    "_postman_id": "a7f1c3b2-91d4-4e8b-9f12-7e3a5b4c8d10",
+    "name": "Teteth Laundry (Teteh OS) — REST API",
+    "description": "Koleksi endpoint REST API Teteth Laundry (Auth, Kelola Akun, Dashboard, Pelanggan, Layanan, Transaksi, Tracking Publik, Laporan CSV, Pengaturan Outlet, dan WhatsApp Gateway Fonnte).\n\nCara pakai:\n1. Jalankan request `Auth -> Login (Admin)` untuk mengisi variabel `{{token}}` secara otomatis.\n2. Ubah variabel `{{baseUrl}}` jika menguji server production Vercel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "serviceId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "txCode",
+      "value": "LDR-20261011-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.success && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"laundry123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login (Staff)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.success && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"pegawai\",\n  \"password\": \"laundry123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Kelola Akun (Admin Only)",
+      "item": [
+        {
+          "name": "Daftar Akun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/accounts?search=&role=ALL&status=ALL&sortBy=createdAt&sortOrder=desc&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "accounts"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "role", "value": "ALL" },
+                { "key": "status", "value": "ALL" },
+                { "key": "sortBy", "value": "createdAt" },
+                { "key": "sortOrder", "value": "desc" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah Akun",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.success && res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('accountId', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Kasir Shift 2\",\n  \"email\": \"siti.kasir@tetehlaundry.local\",\n  \"password\": \"PasswordAman123\",\n  \"confirmPassword\": \"PasswordAman123\",\n  \"role\": \"STAFF\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "accounts"]
+            }
+          }
+        },
+        {
+          "name": "Detail Akun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/accounts/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "accounts", "{{accountId}}"]
+            }
+          }
+        },
+        {
+          "name": "Edit Akun",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Rahma (Kasir)\",\n  \"email\": \"siti.rahma@tetehlaundry.local\",\n  \"role\": \"STAFF\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/accounts/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "accounts", "{{accountId}}"]
+            }
+          }
+        },
+        {
+          "name": "Ubah Status Akun (Nonaktif / Aktif)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/accounts/{{accountId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "accounts", "{{accountId}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Dashboard",
+      "item": [
+        {
+          "name": "Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "summary"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Pelanggan",
+      "item": [
+        {
+          "name": "Daftar Pelanggan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers?search=&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Pelanggan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "{{customerId}}"]
+            }
+          }
+        },
+        {
+          "name": "Tambah Pelanggan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.success && res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('customerId', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"phone\": \"085772654880\",\n  \"address\": \"Jl. Tebet Timur Dalam No. 5, Jakarta Selatan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"]
+            }
+          }
+        },
+        {
+          "name": "Edit Pelanggan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"phone\": \"085772654880\",\n  \"address\": \"Jl. Tebet Barat No. 10, Jakarta Selatan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "{{customerId}}"]
+            }
+          }
+        },
+        {
+          "name": "Hapus Pelanggan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "{{customerId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Layanan & Harga",
+      "item": [
+        {
+          "name": "Daftar Layanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services?search=&activeOnly=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["services"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "activeOnly", "value": "false" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah Layanan (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.success && res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('serviceId', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cuci Ekspres 6 Jam\",\n  \"unit\": \"kg\",\n  \"price\": 18000,\n  \"durationHours\": 6,\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": ["{{baseUrl}}"],
+              "path": ["services"]
+            }
+          }
+        },
+        {
+          "name": "Edit Layanan (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cuci Ekspres 6 Jam\",\n  \"unit\": \"kg\",\n  \"price\": 20000,\n  \"durationHours\": 6,\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["services", "{{serviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Toggle Status Layanan (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["services", "{{serviceId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Hapus Layanan (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["services", "{{serviceId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Transaksi & Tracking",
+      "item": [
+        {
+          "name": "Daftar Transaksi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions?search=&status=Semua&paymentStatus=Semua&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "status", "value": "Semua" },
+                { "key": "paymentStatus", "value": "Semua" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Transaksi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{transactionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", "{{transactionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Buat Transaksi Baru (+ Auto WA Fonnte)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.success && res.data) {",
+                  "  if (res.data.id) pm.collectionVariables.set('transactionId', String(res.data.id));",
+                  "  if (res.data.code) pm.collectionVariables.set('txCode', String(res.data.code));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"serviceId\": 2,\n  \"quantity\": 3.5,\n  \"paymentStatus\": \"DP\",\n  \"paymentMethod\": \"QRIS\",\n  \"note\": \"Pisahkan pakaian putih\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"]
+            }
+          }
+        },
+        {
+          "name": "Update Status Cucian (+ Auto WA Fonnte)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Siap Diambil\",\n  \"note\": \"Quality check selesai, pakaian siap diambil\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{transactionId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", "{{transactionId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Update Pembayaran",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentStatus\": \"Lunas\",\n  \"paymentMethod\": \"Transfer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{transactionId}}/payment",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", "{{transactionId}}", "payment"]
+            }
+          }
+        },
+        {
+          "name": "Tracking Publik (Tanpa Auth)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking/{{txCode}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking", "{{txCode}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Laporan & Pengaturan Outlet",
+      "item": [
+        {
+          "name": "Laporan Transaksi (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/transactions?startDate=2026-10-01&endDate=2026-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "transactions"],
+              "query": [
+                { "key": "startDate", "value": "2026-10-01" },
+                { "key": "endDate", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ekspor Laporan CSV (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/transactions/export?startDate=2026-10-01&endDate=2026-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "transactions", "export"],
+              "query": [
+                { "key": "startDate", "value": "2026-10-01" },
+                { "key": "endDate", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pengaturan Outlet",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settings/store",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings", "store"]
+            }
+          }
+        },
+        {
+          "name": "Update Pengaturan Outlet (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outletName\": \"TETEH LAUNDRY\",\n  \"outletTagline\": \"WET CLEAN & EXPRESS SERVICE\",\n  \"branchLabel\": \"BUKIT DURI\",\n  \"outletAddress\": \"Jl. ROOS BARAT 4 Jakarta Selatan\",\n  \"outletPhone\": \"0857-7265-4880\",\n  \"outletNib\": \"021 8304279\",\n  \"defaultNoteFooter\": \"Simpan nota ini sebagai bukti pengambilan & pelacakan status cucian.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/settings/store",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings", "store"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Notifikasi WhatsApp (Fonnte)",
+      "item": [
+        {
+          "name": "Kirim WhatsApp Langsung",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": \"085772654880\",\n  \"message\": \"Halo! Ini pesan uji coba dari Teteth Laundry via Fonnte.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notifications/whatsapp",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "whatsapp"]
+            }
+          }
+        },
+        {
+          "name": "Kirim Update Status by Transaction ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": 1,\n  \"message\": \"Cucian Anda sudah siap diambil di outlet.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notifications/whatsapp",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "whatsapp"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
